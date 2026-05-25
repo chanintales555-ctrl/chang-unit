@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics Unit Conversion - วิธีคูณและหารเพื่อตัดหน่วย</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #060913 0%, #0c1027 50%, #1e1145 100%);
+      --glass-bg: rgba(13, 17, 38, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-highlight: rgba(255, 255, 255, 0.12);
+      
+      --neon-cyan: #06b6d4;
+      --neon-pink: #f43f5e;
+      --neon-purple: #d946ef;
+      --neon-green: #10b981;
+      --neon-yellow: #f59e0b;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --glow-cyan: 0 0 15px rgba(6, 182, 212, 0.6);
+      --glow-pink: 0 0 15px rgba(244, 63, 94, 0.6);
+      --glow-purple: 0 0 15px rgba(217, 70, 239, 0.6);
+      --glow-green: 0 0 15px rgba(16, 185, 129, 0.6);
+      --glow-yellow: 0 0 15px rgba(245, 158, 11, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', 'Mitr', sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Grid Overlay */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Background Orbs */
+    .bg-orbs {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -2;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.13;
+    }
+    .orb-1 {
+      top: 15%;
+      left: 10%;
+      width: 350px;
+      height: 350px;
+      background: var(--neon-cyan);
+    }
+    .orb-2 {
+      bottom: 15%;
+      right: 10%;
+      width: 450px;
+      height: 450px;
+      background: var(--neon-purple);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header Stat Board */
+    header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .logo-area h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #00f2fe, #4facfe, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.02em;
+    }
+
+    .logo-area p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .stats-panel {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .stat-box {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 0.4rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      min-width: 80px;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.15rem;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: var(--glow-cyan);
+    }
+
+    .stat-value.streak {
+      color: var(--neon-pink);
+      text-shadow: var(--glow-pink);
+    }
+
+    .stat-value.high {
+      color: var(--neon-yellow);
+      text-shadow: var(--glow-yellow);
+    }
+
+    /* Prefix Language Toggle */
+    .toggle-section {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 0.6rem 1.2rem;
+      align-self: flex-end;
+    }
+
+    .toggle-label {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.1);
+      transition: .3s;
+      border-radius: 34px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+    }
+
+    input:checked + .slider {
+      background-color: rgba(6, 182, 212, 0.3);
+      border-color: var(--neon-cyan);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+      background-color: var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    /* Game Question Card */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      position: relative;
+    }
+
+    .question-zone {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .question-tag {
+      display: inline-block;
+      padding: 0.45rem 1.25rem;
+      background: rgba(217, 70, 239, 0.12);
+      border: 1px solid rgba(217, 70, 239, 0.35);
+      color: #f472b6;
+      text-shadow: 0 0 5px rgba(217, 70, 239, 0.3);
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-text {
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.01em;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .question-text span.unit {
+      background: linear-gradient(120deg, var(--neon-cyan), var(--neon-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    .question-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Choice Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-text {
+        font-size: 1.7rem;
+      }
+    }
+
+    .option-btn {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+      color: var(--text-main);
+      font-family: 'Outfit', 'Mitr', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--glass-highlight);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.22), inset 0 1px 0 rgba(255,255,255,0.05);
+      transform: translateY(-3px);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.15) !important;
+      border-color: var(--neon-green) !important;
+      color: #34d399;
+      box-shadow: var(--glow-green), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .option-btn.wrong {
+      background: rgba(244, 63, 94, 0.15) !important;
+      border-color: var(--neon-pink) !important;
+      color: #fb7185;
+      box-shadow: var(--glow-pink), inset 0 1px 0 rgba(255,255,255,0.1);
+      animation: shake 0.4s ease-in-out;
+    }
+
+    .option-btn .badge {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.05);
+      font-family: 'Mitr', sans-serif;
+    }
+
+    .option-btn.correct .badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .option-btn.wrong .badge {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    /* Explanation Dashboard Card */
+    .explanation-panel {
+      display: none;
+      animation: fadeIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      margin-top: 0.5rem;
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--neon-purple);
+      text-shadow: var(--glow-purple);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Steps Progress Tracker */
+    .steps-tracker {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      position: relative;
+      padding: 0 1rem;
+    }
+    .steps-tracker::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 2rem;
+      right: 2rem;
+      height: 2px;
+      background: var(--glass-border);
+      z-index: 1;
+      transform: translateY(-50%);
+    }
+    .step-dot {
+      width: 36px;
+      height: 36px;
+      background: #0d1020;
+      border: 2px solid var(--glass-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      z-index: 2;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .step-dot.active {
+      border-color: var(--neon-cyan);
+      background: var(--neon-cyan);
+      color: #070913;
+      box-shadow: var(--glow-cyan);
+      transform: scale(1.15);
+    }
+    .step-dot.completed {
+      border-color: var(--neon-green);
+      background: var(--neon-green);
+      color: #070913;
+      box-shadow: var(--glow-green);
+    }
+
+    /* Train Track Fractions Visualizer */
+    .train-tracks-wrapper {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 20px;
+      padding: 2.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.02);
+      box-shadow: inset 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .train-track {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 1.25rem;
+      position: relative;
+      padding: 1.5rem 1rem;
+      width: max-content;
+      transition: all 0.3s ease;
+    }
+
+    /* Metallic Railway Tracks */
+    .train-track::before, .train-track::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 2px;
+      z-index: 1;
+    }
+    .train-track::before { top: calc(50% - 15px); }
+    .train-track::after { top: calc(50% + 15px); }
+
+    .fraction-card-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+      position: relative;
+      z-index: 5;
+    }
+
+    .bracket-open, .bracket-close {
+      font-size: 3.8rem;
+      font-weight: 300;
+      color: var(--neon-cyan);
+      text-shadow: var(--glow-cyan);
+      font-family: 'Outfit', sans-serif;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .bracket-close {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .bracket-close sup {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--neon-pink);
+      text-shadow: var(--glow-pink);
+      margin-left: 0.1rem;
+      margin-top: -0.8rem;
+    }
+
+    .initial-card, .fraction-card, .multiplier-sign {
+      position: relative;
+      z-index: 5;
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 14px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    .initial-card {
+      padding: 1.25rem 1.75rem;
+      text-align: center;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+      border-color: rgba(217, 70, 239, 0.4);
+    }
+    
+    .initial-card.active {
+      box-shadow: var(--glow-purple);
+      border-color: var(--neon-purple);
+    }
+
+    .initial-card .val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--neon-purple);
+    }
+
+    .initial-card .unit {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .fraction-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 155px;
+      padding: 0.8rem 1rem;
+      border-color: rgba(255,255,255,0.06);
+    }
+
+    .fraction-card.active {
+      border-color: var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .fraction-card .num, .fraction-card .den {
+      padding: 0.5rem 0.75rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-align: center;
+      width: 100%;
+      transition: all 0.3s;
+    }
+
+    .fraction-card .num {
+      color: var(--neon-cyan);
+    }
+    
+    .fraction-card .den {
+      color: var(--neon-pink);
+    }
+
+    .fraction-card .bar-line {
+      width: 100%;
+      height: 2px;
+      background: rgba(255,255,255,0.15);
+      margin: 0.15rem 0;
+      border-radius: 1px;
+    }
+
+    .fraction-card.active .bar-line {
+      background: rgba(6, 182, 212, 0.4);
+    }
+
+    .multiplier-sign {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0.5rem;
+    }
+    
+    .multiplier-sign.active {
+      color: var(--neon-yellow);
+      text-shadow: var(--glow-yellow);
+      animation: zoomSign 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes zoomSign {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Red Glow Slashes for Cancellation */
+    .unit-cancel {
+      position: relative;
+      display: inline-block;
+      z-index: 10;
+    }
+
+    .unit-cancel::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: 50%;
+      width: 0;
+      height: 3px;
+      background: var(--neon-pink);
+      box-shadow: var(--glow-pink);
+      border-radius: 2px;
+      transform: translateY(-50%) rotate(-15deg);
+      transition: width 0.4s ease;
+      pointer-events: none;
+    }
+
+    .unit-cancel.cancelled {
+      color: var(--neon-pink) !important;
+      opacity: 0.55;
+    }
+
+    .unit-cancel.cancelled::after {
+      width: calc(100% + 8px);
+    }
+
+    /* Numbers highlight on final step */
+    .num-highlight {
+      transition: all 0.3s;
+    }
+    .num-highlight.highlighted {
+      color: var(--neon-yellow) !important;
+      text-shadow: var(--glow-yellow);
+      transform: scale(1.1);
+    }
+
+    /* Mathematical Formula Card */
+    .math-step-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .math-step-card div.exp {
+      font-size: 1.6rem;
+      margin-top: 0.6rem;
+      letter-spacing: 0.03em;
+    }
+
+    .math-step-card span.final-res {
+      color: var(--neon-green);
+      text-shadow: var(--glow-green);
+      font-weight: 800;
+      font-size: 1.8rem;
+    }
+
+    .equal-sign {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-shadow: var(--glow-cyan);
+      user-select: none;
+      padding: 0.5rem;
+      z-index: 5;
+      animation: zoomSign 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Controller Panel */
+    .walkthrough-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      background: rgba(255, 255, 255, 0.015);
+      padding: 1.25rem;
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+    }
+
+    @media (max-width: 640px) {
+      .walkthrough-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    .info-bubble {
+      flex: 1;
+      padding: 1rem 1.25rem;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
+      border-left: 4px solid var(--neon-cyan);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.25);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .btn-group {
+        justify-content: center;
+      }
+    }
+
+    .control-btn {
+      background: var(--glass-highlight);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .control-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255,255,255,0.4);
+      transform: translateY(-1px);
+    }
+
+    .control-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .control-btn.primary {
+      background: linear-gradient(135deg, var(--neon-purple), #9333ea);
+      border-color: transparent;
+      box-shadow: 0 4px 15px rgba(217, 70, 239, 0.25);
+    }
+    .control-btn.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #e879f9, #a855f7);
+      box-shadow: var(--glow-purple);
+    }
+
+    .control-btn.success-btn {
+      background: linear-gradient(135deg, var(--neon-green), #059669);
+      border-color: transparent;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+    }
+    .control-btn.success-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      box-shadow: var(--glow-green);
+    }
+
+    /* Keyframes */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background neon grid design -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- Confetti canvas for winner -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <header>
+      <div class="logo-area">
+        <h1>ตัดหน่วยแบบก้างปลา 🐟</h1>
+        <p>ฟิสิกส์ ม.4: วิธีคูณและหารเพื่อตัดหน่วย (Factor-Label Method)</p>
+      </div>
+      <div class="stats-panel">
+        <div class="stat-box">
+          <div class="stat-label">คะแนน</div>
+          <div id="score-val" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Streak 🔥</div>
+          <div id="streak-val" class="stat-value streak">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">High Score</div>
+          <div id="highscore-val" class="stat-value high">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Language translation toggle -->
+    <div class="toggle-section">
+      <span class="toggle-label" style="color: var(--text-muted);">สัญลักษณ์สากล (cm)</span>
+      <label class="switch">
+        <input type="checkbox" id="thai-mode-toggle" checked>
+        <span class="slider"></span>
+      </label>
+      <span class="toggle-label" style="font-weight: 600; color: var(--neon-cyan);">ชื่อหน่วยภาษาไทย (เซนติเมตร)</span>
+    </div>
+
+    <!-- Question block container -->
+    <main class="card" id="question-card">
+      <div class="question-zone">
+        <div id="q-tag" class="question-tag">สุ่มรูปแบบโจทย์...</div>
+        <div id="q-text" class="question-text">5.4 km = ? mm</div>
+        <div id="q-desc" class="question-desc">จงเลือกค่าคำตอบในการเปลี่ยนแปลงหน่วยเศษส่วนตัดหน่วยที่ถูกต้อง</div>
+        <div style="margin-top: 1.25rem;">
+          <button id="btn-skip" class="control-btn" style="border-color: var(--neon-pink); color: var(--neon-pink); font-family: inherit; font-size: 0.95rem; gap: 0.4rem; padding: 0.5rem 1rem; box-shadow: 0 4px 10px rgba(244,63,94,0.15); transition: all 0.2s;">สุ่มโจทย์ใหม่ 🔄</button>
+        </div>
+      </div>
+
+      <div id="options-container" class="options-grid">
+        <!-- Renders multiple choices dynamically -->
+      </div>
+    </main>
+
+    <!-- Visual explanation board -->
+    <section id="explanation-board" class="card explanation-panel">
+      <div class="panel-title">
+        <span>⚡</span> แอนิเมชันกระบวนการก้างปลาตัดหน่วยแบบเป็นขั้นตอน (Factor-Label Walkthrough)
+      </div>
+      
+      <!-- Stepper Tracking circles -->
+      <div class="steps-tracker" id="steps-tracker-container">
+        <!-- Dots rendered dynamically -->
+      </div>
+
+      <!-- Train Track Horizontal Layout wrapper -->
+      <div class="train-tracks-wrapper">
+        <div class="train-track" id="train-track-container">
+          <!-- Filled dynamically by JavaScript based on current step -->
+        </div>
+      </div>
+
+      <!-- Result equation block -->
+      <div id="math-step-card" class="math-step-card" style="display: none;">
+        <!-- Filled dynamically -->
+      </div>
+
+      <!-- Walkthrough controller panel -->
+      <div class="walkthrough-controls">
+        <div id="explain-text" class="info-bubble">
+          เลือกคำตอบของโจทย์ด้านบนก่อน เพื่อเริ่มต้นดูแอนิเมชันรถไฟก้างปลาตัดหน่วยทีละขั้นตอน!
+        </div>
+        <div class="btn-group">
+          <button id="btn-prev" class="control-btn">👈 ย้อนกลับ</button>
+          <button id="btn-auto" class="control-btn">▶️ Auto Play</button>
+          <button id="btn-next" class="control-btn primary">ขั้นตอนถัดไป 👉</button>
+          <button id="btn-reset" class="control-btn success-btn" style="display:none;">สุ่มโจทย์ใหม่ 🔄</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* ========================================================
+       1. SI PREFIXES DATABASE & CONFIGURATION SCHEMA
+       ======================================================== */
+    const PREFIX_SCALE = [
+      { name: "พิโก", symbol: "p", value: -12, color: "#ec4899" },
+      { name: "นาโน", symbol: "n", value: -9, color: "#f43f5e" },
+      { name: "ไมโคร", symbol: "μ", value: -6, color: "#a855f7" },
+      { name: "มิลลิ", symbol: "m", value: -3, color: "#8b5cf6" },
+      { name: "เซนติ", symbol: "c", value: -2, color: "#6366f1" },
+      { name: "เดซิ", symbol: "d", value: -1, color: "#3b82f6" },
+      { name: "Base", symbol: "", value: 0, color: "#10b981" },
+      { name: "กิโล", symbol: "k", value: 3, color: "#eab308" },
+      { name: "เมกะ", symbol: "M", value: 6, color: "#f97316" },
+      { name: "กิกะ", symbol: "G", value: 9, color: "#ef4444" },
+      { name: "เทรา", symbol: "T", value: 12, color: "#f43f5e" }
+    ];
+
+    const BASE_UNITS = {
+      m: { symbol: "m", thai: "เมตร" },
+      g: { symbol: "g", thai: "กรัม" },
+      W: { symbol: "W", thai: "วัตต์" },
+      A: { symbol: "A", thai: "แอมแปร์" },
+      J: { symbol: "J", thai: "จูล" },
+      mol: { symbol: "mol", thai: "โมล" },
+      K: { symbol: "K", thai: "เคลวิน" },
+      cd: { symbol: "cd", thai: "แคนเดลา" }
+    };
+
+    /* ========================================================
+       1.2 ADVANCED SCIENTIFIC COMPOUND UNITS (Type 4)
+       ======================================================== */
+    const COMPLEX_CONVERSIONS = [
+      {
+        name: "ความหนาแน่น (Density)",
+        fromSymbol: "kg/m³",
+        toSymbol: "g/cm³",
+        factors: [
+          { name: "มวล", fromPrefix: "k", toPrefix: "", baseKey: "g", power: 1, inDenominator: false },
+          { name: "ปริมาตร", fromPrefix: "", toPrefix: "c", baseKey: "m", power: 3, inDenominator: true }
+        ],
+        multiplier: 0.001
+      },
+      {
+        name: "แรง (Force)",
+        fromSymbol: "kg·m/s²",
+        toSymbol: "g·mm/min²",
+        factors: [
+          { name: "มวล", fromPrefix: "k", toPrefix: "", baseKey: "g", power: 1, inDenominator: false },
+          { name: "ความยาว", fromPrefix: "", toPrefix: "m", baseKey: "m", power: 1, inDenominator: false },
+          { name: "เวลา", fromSymbol: "s", toSymbol: "min", isTime: true, power: 2, inDenominator: true }
+        ],
+        multiplier: 3.6e9
+      },
+      {
+        name: "อัตราการไหล (Discharge)",
+        fromSymbol: "m³/h",
+        toSymbol: "cm³/s",
+        factors: [
+          { name: "ปริมาตร", fromPrefix: "", toPrefix: "c", baseKey: "m", power: 3, inDenominator: false },
+          { name: "เวลา", fromSymbol: "h", toSymbol: "min", isTime: true, power: 1, inDenominator: true },
+          { name: "เวลา", fromSymbol: "min", toSymbol: "s", isTime: true, power: 1, inDenominator: true }
+        ],
+        multiplier: 277.77777778
+      },
+      {
+        name: "มลพิษประยุกต์ (Applied Pollution)",
+        fromSymbol: "kg·m²/s³·A",
+        toSymbol: "g·cm²/min³·μA",
+        factors: [
+          { name: "มวล", fromPrefix: "k", toPrefix: "", baseKey: "g", power: 1, inDenominator: false },
+          { name: "ความยาว", fromPrefix: "", toPrefix: "c", baseKey: "m", power: 2, inDenominator: false },
+          { name: "เวลา", fromSymbol: "s", toSymbol: "min", isTime: true, power: 3, inDenominator: true },
+          { name: "กระแสไฟฟ้า", fromPrefix: "", toPrefix: "μ", baseKey: "A", power: 1, inDenominator: true }
+        ],
+        multiplier: 2160000
+      },
+      {
+        name: "พลังงานจำเพาะขั้นสูง (Advanced Specific Energy)",
+        fromSymbol: "kg·m³/s²·mol·K",
+        toSymbol: "mg·mm³/hr²·mmol·K",
+        factors: [
+          { name: "มวล", fromPrefix: "k", toPrefix: "m", baseKey: "g", power: 1, inDenominator: false },
+          { name: "ความยาว", fromPrefix: "", toPrefix: "m", baseKey: "m", power: 3, inDenominator: false },
+          { name: "เวลา", fromSymbol: "s", toSymbol: "min", isTime: true, power: 2, inDenominator: true },
+          { name: "เวลา", fromSymbol: "min", toSymbol: "h", isTime: true, power: 2, inDenominator: true },
+          { name: "ปริมาณสาร", fromPrefix: "", toPrefix: "m", baseKey: "mol", power: 1, inDenominator: true }
+        ],
+        multiplier: 1.296e19
+      },
+      {
+        name: "หน่วยสมมติฟิสิกส์ประยุกต์ A",
+        fromSymbol: "kg²·m/s³·cd²",
+        toSymbol: "g²·mm/min³·mcd²",
+        factors: [
+          { name: "มวล", fromPrefix: "k", toPrefix: "", baseKey: "g", power: 2, inDenominator: false },
+          { name: "ความยาว", fromPrefix: "", toPrefix: "m", baseKey: "m", power: 1, inDenominator: false },
+          { name: "เวลา", fromSymbol: "s", toSymbol: "min", isTime: true, power: 3, inDenominator: true },
+          { name: "ความเข้มส่องสว่าง", fromPrefix: "", toPrefix: "m", baseKey: "cd", power: 2, inDenominator: true }
+        ],
+        multiplier: 2.16e8
+      },
+      {
+        name: "หน่วยสมมติฟิสิกส์ประยุกต์ B",
+        fromSymbol: "kg·m⁴/s²·A³·mol",
+        toSymbol: "mg·cm⁴/min²·mA³·kmol",
+        factors: [
+          { name: "มวล", fromPrefix: "k", toPrefix: "m", baseKey: "g", power: 1, inDenominator: false },
+          { name: "ความยาว", fromPrefix: "", toPrefix: "c", baseKey: "m", power: 4, inDenominator: false },
+          { name: "เวลา", fromSymbol: "s", toSymbol: "min", isTime: true, power: 2, inDenominator: true },
+          { name: "กระแสไฟฟ้า", fromPrefix: "", toPrefix: "m", baseKey: "A", power: 3, inDenominator: true },
+          { name: "ปริมาณสาร", fromPrefix: "", toPrefix: "k", baseKey: "mol", power: 1, inDenominator: true }
+        ],
+        multiplier: 3.6e11
+      },
+      {
+        name: "หน่วยสมมติก้างปลายาวพิเศษ",
+        fromSymbol: "kg³·m²/s·A·mol²",
+        toSymbol: "g³·cm²/min·μA·mmol²",
+        factors: [
+          { name: "มวล", fromPrefix: "k", toPrefix: "", baseKey: "g", power: 3, inDenominator: false },
+          { name: "ความยาว", fromPrefix: "", toPrefix: "c", baseKey: "m", power: 2, inDenominator: false },
+          { name: "เวลา", fromSymbol: "s", toSymbol: "min", isTime: true, power: 1, inDenominator: true },
+          { name: "กระแสไฟฟ้า", fromPrefix: "", toPrefix: "μ", baseKey: "A", power: 1, inDenominator: true },
+          { name: "ปริมาณสาร", fromPrefix: "", toPrefix: "m", baseKey: "mol", power: 2, inDenominator: true }
+        ],
+        multiplier: 600
+      }
+    ];
+
+    // Core application state
+    let gameState = {
+      score: 0,
+      streak: 0,
+      highScore: 0,
+      currentQuestion: null,
+      currentStep: 1,
+      maxSteps: 4,
+      isAutoPlaying: false,
+      autoPlayTimer: null,
+      useThai: true
+    };
+
+    // Load High score
+    if (localStorage.getItem("physics_factor_high_score")) {
+      gameState.highScore = parseInt(localStorage.getItem("physics_factor_high_score"));
+      document.getElementById("highscore-val").innerText = gameState.highScore;
+    }
+
+    /* ========================================================
+       2. RETRO SOUND EFFECTS DESIGNER (WEB AUDIO API SYNTH)
+       ======================================================== */
+    const SoundFX = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      playHop() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
+        
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.12);
+        
+        osc.start(now);
+        osc.stop(now + 0.13);
+      },
+      playSuccess() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 -> E5 -> G5 -> C6 arpeggio
+        
+        notes.forEach((freq, index) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + index * 0.07);
+          
+          gain.gain.setValueAtTime(0.1, now + index * 0.07);
+          gain.gain.linearRampToValueAtTime(0, now + index * 0.07 + 0.18);
+          
+          osc.start(now + index * 0.07);
+          osc.stop(now + index * 0.07 + 0.19);
+        });
+      },
+      playError() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        
+        osc1.frequency.setValueAtTime(120, now);
+        osc1.frequency.linearRampToValueAtTime(70, now + 0.35);
+        osc2.frequency.setValueAtTime(118, now);
+        osc2.frequency.linearRampToValueAtTime(68, now + 0.35);
+        
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.35);
+        
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.36);
+        osc2.stop(now + 0.36);
+      },
+      playStreak() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const notes = [587.33, 739.99, 880.00, 1174.66]; // Perfect streak sound chord
+        
+        notes.forEach((freq, index) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + index * 0.05);
+          
+          gain.gain.setValueAtTime(0.1, now + index * 0.05);
+          gain.gain.linearRampToValueAtTime(0, now + index * 0.05 + 0.28);
+          
+          osc.start(now + index * 0.05);
+          osc.stop(now + index * 0.05 + 0.29);
+        });
+      }
+    };
+
+    /* ========================================================
+       3. CUSTOM LIGHTWEIGHT VANILLA CONFETTI CANVAS ENGINE
+       ======================================================== */
+    const Confetti = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      animationId: null,
+      colors: ['#06b6d4', '#f43f5e', '#a855f7', '#10b981', '#f59e0b', '#ec4899'],
+      
+      init() {
+        this.canvas = document.getElementById("confetti-canvas");
+        this.ctx = this.canvas.getContext("2d");
+        this.resize();
+        window.addEventListener("resize", () => this.resize());
+      },
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+      spawn() {
+        this.init();
+        if (this.animationId) cancelAnimationFrame(this.animationId);
+        this.particles = [];
+        for (let i = 0; i < 120; i++) {
+          this.particles.push({
+            x: Math.random() * this.canvas.width,
+            y: -20 - Math.random() * 100,
+            size: Math.random() * 8 + 5,
+            color: this.colors[Math.floor(Math.random() * this.colors.length)],
+            speedY: Math.random() * 4 + 3,
+            speedX: Math.random() * 4 - 2,
+            rotation: Math.random() * 360,
+            rotationSpeed: Math.random() * 4 - 2
+          });
+        }
+        this.animate();
+      },
+      animate() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        let active = false;
+        
+        this.particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rotation += p.rotationSpeed;
+          
+          if (p.y < this.canvas.height) {
+            active = true;
+            this.ctx.save();
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate(p.rotation * Math.PI / 180);
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+            this.ctx.restore();
+          }
+        });
+        
+        if (active) {
+          this.animationId = requestAnimationFrame(() => this.animate());
+        }
+      }
+    };
+
+    /* ========================================================
+       4. MATHEMATICAL DYNAMICS FACTOR LABELS ENGINE
+       ======================================================= */
+    function cleanFloat(val) {
+      return parseFloat((Math.round(val * 10000000000) / 10000000000).toFixed(6));
+    }
+
+    function formatNumberString(num) {
+      if (num === 0) return "0";
+      
+      let absNum = Math.abs(num);
+      if (absNum >= 1000000 || (absNum < 0.01 && absNum > 0)) {
+        let exp = Math.floor(Math.log10(absNum));
+        let base = num / Math.pow(10, exp);
+        let baseStr = parseFloat(base.toFixed(3)).toString();
+        return `${baseStr} × 10<sup>${exp}</sup>`;
+      }
+      
+      let str = num.toString();
+      if (str.includes('.')) {
+        str = parseFloat(num.toFixed(4)).toString();
+      }
+      return str;
+    }
+
+    function getFactorParts(prefix, baseUnitKey, isIntoBase) {
+      let numVal = "";
+      let numUnit = "";
+      let denVal = "";
+      let denUnit = "";
+      
+      const V = prefix.value;
+      const absV = Math.abs(V);
+      const baseUnitSymbol = BASE_UNITS[baseUnitKey].symbol;
+      const prefixUnitSymbol = prefix.symbol + baseUnitSymbol;
+      
+      if (V > 0) {
+        // Prefix is LARGER than Base (e.g. k, M, G, T)
+        if (isIntoBase) {
+          numVal = `10<sup>${absV}</sup>`;
+          numUnit = baseUnitSymbol;
+          denVal = "1";
+          denUnit = prefixUnitSymbol;
+        } else {
+          numVal = "1";
+          numUnit = prefixUnitSymbol;
+          denVal = `10<sup>${absV}</sup>`;
+          denUnit = baseUnitSymbol;
+        }
+      } else if (V < 0) {
+        // Prefix is SMALLER than Base (e.g. c, m, μ, n, p)
+        if (isIntoBase) {
+          numVal = "1";
+          numUnit = baseUnitSymbol;
+          denVal = `10<sup>${absV}</sup>`;
+          denUnit = prefixUnitSymbol;
+        } else {
+          numVal = `10<sup>${absV}</sup>`;
+          numUnit = prefixUnitSymbol;
+          denVal = "1";
+          denUnit = baseUnitSymbol;
+        }
+      }
+      
+      return { numVal, numUnit, denVal, denUnit };
+    }
+
+    function expandCoefficientHTML(coefficientText, power) {
+      if (coefficientText === "1") return "1";
+      const match = coefficientText.match(/10<sup>(\d+)<\/sup>/);
+      if (match) {
+        let V = parseInt(match[1]);
+        return `10<sup>${V * power}</sup>`;
+      }
+      return coefficientText;
+    }
+
+    function generateQuestion() {
+      const qType = Math.floor(Math.random() * 4) + 1; // Types: 1=Single, 2=Area, 3=Volume, 4=Complex Compound
+      let question = { type: qType, power: 1 };
+      
+      let initialValRaw = Math.random() > 0.5 ? Math.floor(Math.random() * 9 + 1) : parseFloat((Math.random() * 8.9 + 1.1).toFixed(1));
+      question.initialVal = cleanFloat(initialValRaw);
+
+      question.factors = [];
+
+      if (qType === 4) {
+        // ULTIMATE COMPLEX COMPOUND CONVERSIONS
+        const baseComplex = COMPLEX_CONVERSIONS[Math.floor(Math.random() * COMPLEX_CONVERSIONS.length)];
+        const isReversed = Math.random() > 0.5;
+        
+        question.name = baseComplex.name;
+        question.isReversed = isReversed;
+        
+        if (isReversed) {
+          question.fromUnit = baseComplex.toSymbol;
+          question.toUnit = baseComplex.fromSymbol;
+          question.multiplier = 1 / baseComplex.multiplier;
+        } else {
+          question.fromUnit = baseComplex.fromSymbol;
+          question.toUnit = baseComplex.toSymbol;
+          question.multiplier = baseComplex.multiplier;
+        }
+        
+        question.correctAnswerNumeric = cleanFloat(question.initialVal * question.multiplier);
+        question.answerString = `${formatNumberString(question.correctAnswerNumeric)} ${question.toUnit}`;
+        
+        // Build the precise factors array sequentially
+        baseComplex.factors.forEach(f => {
+          let factor = { ...f };
+          if (isReversed) {
+            // Swap from and to symbols/prefixes
+            if (f.isTime) {
+              factor.fromSymbol = f.toSymbol;
+              factor.toSymbol = f.fromSymbol;
+            } else {
+              factor.fromPrefix = f.toPrefix;
+              factor.toPrefix = f.fromPrefix;
+            }
+          }
+          
+          // Formulate factors with strict positive exponents (smaller unit gets 10^n / 60)
+          if (factor.isTime) {
+            // All time conversions are now adjacent sequential steps (s <-> min, min <-> h),
+            // so the scale factor is always 60!
+            let valSmall = "60";
+            let valLarge = "1";
+            
+            if (factor.inDenominator) {
+              factor.numUnit = factor.fromSymbol;
+              factor.denUnit = factor.toSymbol;
+              // Check if fromSymbol is smaller than toSymbol (s < min < h)
+              const isFromSmaller = (factor.fromSymbol === "s" || (factor.fromSymbol === "min" && factor.toSymbol === "h"));
+              factor.numVal = isFromSmaller ? valSmall : valLarge;
+              factor.denVal = isFromSmaller ? valLarge : valSmall;
+            } else {
+              factor.numUnit = factor.toSymbol;
+              factor.denUnit = factor.fromSymbol;
+              // Check if toSymbol is smaller than fromSymbol (s < min < h)
+              const isToSmaller = (factor.toSymbol === "s" || (factor.toSymbol === "min" && factor.fromSymbol === "h"));
+              factor.numVal = isToSmaller ? valSmall : valLarge;
+              factor.denVal = isToSmaller ? valLarge : valSmall;
+            }
+          } else {
+            const pFromObj = PREFIX_SCALE.find(p => p.symbol === factor.fromPrefix);
+            const pToObj = PREFIX_SCALE.find(p => p.symbol === factor.toPrefix);
+            const baseUnitSymbol = BASE_UNITS[factor.baseKey].symbol;
+            
+            const fromPrefixUnit = pFromObj.symbol + baseUnitSymbol;
+            const toPrefixUnit = pToObj.symbol + baseUnitSymbol;
+            
+            const V = Math.abs(pFromObj.value - pToObj.value);
+            const isFromSmaller = (pFromObj.value < pToObj.value);
+            
+            if (factor.inDenominator) {
+              factor.numUnit = fromPrefixUnit;
+              factor.denUnit = toPrefixUnit;
+              factor.numVal = isFromSmaller ? `10<sup>${V}</sup>` : "1";
+              factor.denVal = isFromSmaller ? "1" : `10<sup>${V}</sup>`;
+            } else {
+              factor.numUnit = toPrefixUnit;
+              factor.denUnit = fromPrefixUnit;
+              factor.numVal = isFromSmaller ? "1" : `10<sup>${V}</sup>`;
+              factor.denVal = isFromSmaller ? `10<sup>${V}</sup>` : "1";
+            }
+          }
+          question.factors.push(factor);
+        });
+
+        // Swap adjacent time factors if isReversed is true and there are multiple time factors
+        if (isReversed) {
+          let timeIndices = [];
+          question.factors.forEach((f, idx) => {
+            if (f.isTime) timeIndices.push(idx);
+          });
+          if (timeIndices.length === 2) {
+            let temp = question.factors[timeIndices[0]];
+            question.factors[timeIndices[0]] = question.factors[timeIndices[1]];
+            question.factors[timeIndices[1]] = temp;
+          }
+        }
+      } else {
+        // PREFIX CONVERSIONS WITH STATED POWER (1, 2 or 3)
+        question.power = qType === 2 ? 2 : (qType === 3 ? 3 : 1);
+        
+        let fromIdx = Math.floor(Math.random() * PREFIX_SCALE.length);
+        let toIdx = Math.floor(Math.random() * PREFIX_SCALE.length);
+        while(fromIdx === toIdx) {
+          toIdx = Math.floor(Math.random() * PREFIX_SCALE.length);
+        }
+        
+        question.fromPrefix = PREFIX_SCALE[fromIdx];
+        question.toPrefix = PREFIX_SCALE[toIdx];
+        
+        // Area and Volume must only randomize m (meters)
+        let baseUnitKey;
+        if (question.power > 1) {
+          baseUnitKey = "m";
+        } else {
+          const keys = Object.keys(BASE_UNITS);
+          baseUnitKey = keys[Math.floor(Math.random() * keys.length)];
+        }
+        question.baseUnitKey = baseUnitKey;
+        
+        const pStr = question.power > 1 ? `^${question.power}` : "";
+        question.fromUnit = (question.fromPrefix.symbol + question.baseUnitKey) + pStr;
+        question.toUnit = (question.toPrefix.symbol + question.baseUnitKey) + pStr;
+        
+        question.exponent = (question.fromPrefix.value - question.toPrefix.value) * question.power;
+        question.correctAnswerNumeric = cleanFloat(question.initialVal * Math.pow(10, question.exponent));
+        question.answerString = `${formatNumberString(question.initialVal)} × 10^${question.exponent} ${question.toUnit}`;
+        
+        const isFromBase = question.fromPrefix.symbol === "";
+        const isToBase = question.toPrefix.symbol === "";
+        
+        if (isFromBase || isToBase) {
+          let isIntoBase = (question.fromPrefix.symbol !== "");
+          let targetPrefix = isIntoBase ? question.fromPrefix : question.toPrefix;
+          let factorParts = getFactorParts(targetPrefix, question.baseUnitKey, isIntoBase);
+          
+          question.factors.push({
+            power: question.power,
+            numVal: factorParts.numVal,
+            numUnit: factorParts.numUnit,
+            denVal: factorParts.denVal,
+            denUnit: factorParts.denUnit,
+            inDenominator: false,
+            isTime: false
+          });
+        } else {
+          // Factor 1: prefix -> base
+          let factorParts1 = getFactorParts(question.fromPrefix, question.baseUnitKey, true);
+          question.factors.push({
+            power: question.power,
+            numVal: factorParts1.numVal,
+            numUnit: factorParts1.numUnit,
+            denVal: factorParts1.denVal,
+            denUnit: factorParts1.denUnit,
+            inDenominator: false,
+            isTime: false
+          });
+          
+          // Factor 2: base -> prefix
+          let factorParts2 = getFactorParts(question.toPrefix, question.baseUnitKey, false);
+          question.factors.push({
+            power: question.power,
+            numVal: factorParts2.numVal,
+            numUnit: factorParts2.numUnit,
+            denVal: factorParts2.denVal,
+            denUnit: factorParts2.denUnit,
+            inDenominator: false,
+            isTime: false
+          });
+        }
+      }
+      
+      // Dynamic step cursor allocator for ALL question types sequentially!
+      let currentStepCursor = 2;
+      question.factors.forEach(f => {
+        f.addStep = currentStepCursor;
+        currentStepCursor++;
+        if (f.power > 1) {
+          f.expandStep = currentStepCursor;
+          currentStepCursor++;
+        } else {
+          f.expandStep = null;
+        }
+        f.cancelStep = currentStepCursor;
+        currentStepCursor++;
+      });
+      question.factorsCount = question.factors.length;
+      gameState.maxSteps = currentStepCursor;
+      
+      question.options = generateOptions(question);
+      return question;
+    }
+
+    function generateOptions(q) {
+      let optionsSet = new Set();
+      optionsSet.add(q.answerString);
+      
+      if (q.type === 4) {
+        const fake1 = cleanFloat(q.initialVal * q.multiplier * 10);
+        const fake2 = cleanFloat(q.initialVal * q.multiplier / 10);
+        const fake3 = cleanFloat(q.initialVal / q.multiplier);
+        optionsSet.add(`${formatNumberString(fake1)} ${q.toUnit}`);
+        optionsSet.add(`${formatNumberString(fake2)} ${q.toUnit}`);
+        optionsSet.add(`${formatNumberString(fake3)} ${q.toUnit}`);
+      } else {
+        const wrongExp1 = (q.toPrefix.value - q.fromPrefix.value) * q.power; // reversed exponent sign
+        const wrongExp2 = (q.fromPrefix.value - q.toPrefix.value); // N-power forgotten
+        const wrongExp3 = (q.toPrefix.value - q.fromPrefix.value); // reversed + forgotten N
+        
+        optionsSet.add(`${formatNumberString(q.initialVal)} × 10^${wrongExp1} ${q.toUnit}`);
+        optionsSet.add(`${formatNumberString(q.initialVal)} × 10^${wrongExp2} ${q.toUnit}`);
+        optionsSet.add(`${formatNumberString(q.initialVal)} × 10^${wrongExp3} ${q.toUnit}`);
+      }
+      
+      while(optionsSet.size < 4) {
+        if (q.type === 4) {
+          const fakeVal = cleanFloat(q.correctAnswerNumeric + (Math.floor(Math.random() * 5) - 2) * 2.5);
+          if (fakeVal > 0) optionsSet.add(`${formatNumberString(fakeVal)} ${q.toUnit}`);
+        } else {
+          const randExp = q.exponent + (Math.floor(Math.random() * 6) - 3);
+          optionsSet.add(`${formatNumberString(q.initialVal)} × 10^${randExp} ${q.toUnit}`);
+        }
+      }
+      
+      return Array.from(optionsSet).sort(() => Math.random() - 0.5);
+    }
+
+    /* ========================================================
+       5. TRANSLATION & DISPLAY FORMATTER HELPER
+       ======================================================== */
+    function getTimeUnitStringHTML(symbol, power, useThai) {
+      if (useThai) {
+        let name = "";
+        if (symbol === "s") name = "วินาที";
+        else if (symbol === "min") name = "นาที";
+        else if (symbol === "h") name = "ชั่วโมง";
+        
+        if (power > 1) {
+          return `<span class="unit">${name}กำลัง${power === 2 ? 'สอง' : 'สาม'}</span>`;
+        }
+        return `<span class="unit">${name}</span>`;
+      } else {
+        if (power > 1) {
+          return `<span class="unit">${symbol}<sup>${power}</sup></span>`;
+        }
+        return `<span class="unit">${symbol}</span>`;
+      }
+    }
+
+    function getFactorUnitStringHTML(f, isFrom, useThai) {
+      if (f.isTime) {
+        const symbol = isFrom ? f.fromSymbol : f.toSymbol;
+        return getTimeUnitStringHTML(symbol, f.power, useThai);
+      } else {
+        const prefixSymbol = isFrom ? f.fromPrefix : f.toPrefix;
+        const matchedPrefix = PREFIX_SCALE.find(p => p.symbol === prefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+        return getUnitStringHTML(matchedPrefix, f.baseKey, f.power, useThai);
+      }
+    }
+
+    function getComplexUnitStringHTML(unitSymbol, useThai) {
+      if (useThai) {
+        if (unitSymbol === "kg/m³") return `<span class="unit">กิโลกรัมต่อลูกบาศก์เมตร</span>`;
+        if (unitSymbol === "g/cm³") return `<span class="unit">กรัมต่อลูกบาศก์เซนติเมตร</span>`;
+        if (unitSymbol === "kg·m/s²") return `<span class="unit">กิโลกรัม-เมตรต่อวินาทีกำลังสอง</span>`;
+        if (unitSymbol === "g·mm/min²") return `<span class="unit">กรัม-มิลลิเมตรต่อนาทีกำลังสอง</span>`;
+        if (unitSymbol === "m³/h") return `<span class="unit">ลูกบาศก์เมตรต่อชั่วโมง</span>`;
+        if (unitSymbol === "cm³/s") return `<span class="unit">ลูกบาศก์เซนติเมตรต่อวินาที</span>`;
+        
+        // 5 New Advanced Compound Units translations
+        if (unitSymbol === "kg·m²/s³·A") return `<span class="unit">กิโลกรัม-ตารางเมตรต่อวินาทีกำลังสาม-แอมแปร์</span>`;
+        if (unitSymbol === "g·cm²/min³·μA") return `<span class="unit">กรัม-ตารางเซนติเมตรต่อนาทีกำลังสาม-ไมโครแอมแปร์</span>`;
+        
+        if (unitSymbol === "kg·m³/s²·mol·K") return `<span class="unit">กิโลกรัม-ลูกบาศก์เมตรต่อวินาทีกำลังสอง-โมล-เคลวิน</span>`;
+        if (unitSymbol === "mg·mm³/hr²·mmol·K") return `<span class="unit">มิลลิกรัม-ลูกบาศก์มิลลิเมตรต่อชั่วโมงกำลังสอง-มิลลิโมล-เคลวิน</span>`;
+        
+        if (unitSymbol === "kg²·m/s³·cd²") return `<span class="unit">กิโลกรัมกำลังสอง-เมตรต่อวินาทีกำลังสาม-แคนเดลากำลังสอง</span>`;
+        if (unitSymbol === "g²·mm/min³·mcd²") return `<span class="unit">กรัมกำลังสอง-มิลลิเมตรต่อนาทีกำลังสาม-มิลลิแคนเดลากำลังสอง</span>`;
+        
+        if (unitSymbol === "kg·m⁴/s²·A³·mol") return `<span class="unit">กิโลกรัม-เมตรกำลังสี่ต่อวินาทีกำลังสอง-แอมแปร์กำลังสาม-โมล</span>`;
+        if (unitSymbol === "mg·cm⁴/min²·mA³·kmol") return `<span class="unit">มิลลิกรัม-เซนติเมตรกำลังสี่ต่อนาทีกำลังสอง-มิลลิแอมแปร์กำลังสาม-กิโลโมล</span>`;
+        
+        if (unitSymbol === "kg³·m²/s·A·mol²") return `<span class="unit">กิโลกรัมกำลังสาม-ตารางเมตรต่อวินาที-แอมแปร์-โมลกำลังสอง</span>`;
+        if (unitSymbol === "g³·cm²/min·μA·mmol²") return `<span class="unit">กรัมกำลังสาม-ตารางเซนติเมตรต่อนาที-ไมโครแอมแปร์-มิลลิโมลกำลังสอง</span>`;
+      }
+      return `<span class="unit">${unitSymbol.replace(/\^4/g, "<sup>4</sup>").replace(/⁴/g, "<sup>4</sup>").replace(/\^3/g, "<sup>3</sup>").replace(/³/g, "<sup>3</sup>").replace(/\^2/g, "<sup>2</sup>").replace(/²/g, "<sup>2</sup>")}</span>`;
+    }
+
+    function getUnitStringHTML(prefix, baseUnitKey, power, useThai) {
+      if (useThai) {
+        let prefixName = prefix.symbol === "" ? "" : prefix.name;
+        let baseUnitName = BASE_UNITS[baseUnitKey].thai;
+        
+        let result = "";
+        if (power === 2) {
+          result = "ตาราง" + prefixName + baseUnitName;
+        } else if (power === 3) {
+          result = "ลูกบาศก์" + prefixName + baseUnitName;
+        } else {
+          result = prefixName + baseUnitName;
+        }
+        return `<span class="unit">${result}</span>`;
+      } else {
+        let symbol = prefix.symbol + BASE_UNITS[baseUnitKey].symbol;
+        if (power > 1) {
+          return `<span class="unit">${symbol}<sup>${power}</sup></span>`;
+        }
+        return `<span class="unit">${symbol}</span>`;
+      }
+    }
+
+    function formatTextHTML(optText, useThai) {
+      const parts = optText.split(" ");
+      if (parts.length < 2) return optText;
+      
+      const numPart = parts.slice(0, -1).join(" ");
+      const unitPart = parts[parts.length - 1];
+      
+      if (unitPart.includes("/") || unitPart.includes("·")) {
+        return `${numPart.replace("×", "×").replace(/\^([-\d]+)/g, "<sup>$1</sup>")} ${getComplexUnitStringHTML(unitPart, useThai)}`;
+      }
+      
+      let baseStr = unitPart;
+      let power = 1;
+      if (unitPart.endsWith("^2")) {
+        power = 2;
+        baseStr = unitPart.slice(0, -2);
+      } else if (unitPart.endsWith("^3")) {
+        power = 3;
+        baseStr = unitPart.slice(0, -2);
+      }
+      
+      let prefixSymbol = "";
+      let baseKey = "m";
+      if (baseStr.length > 1) {
+        prefixSymbol = baseStr[0];
+        baseKey = baseStr[1];
+      } else if (baseStr.length === 1) {
+        prefixSymbol = "";
+        baseKey = baseStr[0];
+      }
+      
+      let matchedPrefix = PREFIX_SCALE.find(p => p.symbol === prefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+      let formattedNum = numPart.replace("×", "×").replace(/\^([-\d]+)/g, "<sup>$1</sup>");
+      let formattedUnit = getUnitStringHTML(matchedPrefix, baseKey, power, useThai);
+      
+      return `${formattedNum} ${formattedUnit}`;
+    }
+
+    /* ========================================================
+       6. UI STATE CONTROLLER & FLOW
+       ======================================================== */
+    function initGame() {
+      gameState.currentQuestion = generateQuestion();
+      gameState.currentStep = 1;
+      resetExplanationBoard();
+      
+      const q = gameState.currentQuestion;
+      
+      const typeLabels = [
+        "", 
+        "รูปแบบที่ 1: หน่วยฐานเดี่ยว N=1", 
+        "รูปแบบที่ 2: หน่วยฐานพื้นที่ (ความยาวเมตร N=2)", 
+        "รูปแบบที่ 3: หน่วยฐานปริมาตร (ความยาวเมตร N=3)", 
+        "รูปแบบที่ 4: หน่วยอนุพัทธ์ผสมฟันปลา (Alternating Rail)"
+      ];
+      document.getElementById("q-tag").innerText = typeLabels[q.type];
+      
+      let qTextHTML = "";
+      if (q.type === 4) {
+        qTextHTML = `${formatNumberString(q.initialVal)} ${getComplexUnitStringHTML(q.fromUnit, gameState.useThai)} = ? ${getComplexUnitStringHTML(q.toUnit, gameState.useThai)}`;
+      } else {
+        qTextHTML = `${formatNumberString(q.initialVal)} ${getUnitStringHTML(q.fromPrefix, q.baseUnitKey, q.power, gameState.useThai)} = ? ${getUnitStringHTML(q.toPrefix, q.baseUnitKey, q.power, gameState.useThai)}`;
+      }
+      document.getElementById("q-text").innerHTML = qTextHTML;
+      
+      const optContainer = document.getElementById("options-container");
+      optContainer.innerHTML = "";
+      
+      q.options.forEach((opt, idx) => {
+        let btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span>${formatTextHTML(opt, gameState.useThai)}</span><span class='badge'>ตัวเลือกที่ ${idx + 1}</span>`;
+        btn.onclick = () => checkAnswer(opt, btn);
+        optContainer.appendChild(btn);
+      });
+      
+      document.getElementById("explanation-board").style.display = "none";
+      document.getElementById("math-step-card").style.display = "none";
+      
+      renderStepperTracker();
+      stopAutoPlay();
+    }
+
+    function renderStepperTracker() {
+      const container = document.getElementById("steps-tracker-container");
+      container.innerHTML = "";
+      for (let i = 1; i <= gameState.maxSteps; i++) {
+        let dot = document.createElement("div");
+        dot.className = `step-dot ${i === 1 ? 'active' : ''}`;
+        dot.id = `dot-${i}`;
+        dot.innerText = i;
+        container.appendChild(dot);
+      }
+    }
+
+    function checkAnswer(selectedOpt, btnElement) {
+      const q = gameState.currentQuestion;
+      const allButtons = document.querySelectorAll(".option-btn");
+      allButtons.forEach(b => b.disabled = true);
+      
+      if (selectedOpt === q.answerString) {
+        btnElement.classList.add("correct");
+        Confetti.spawn();
+        
+        if (gameState.streak >= 2) {
+          SoundFX.playStreak();
+        } else {
+          SoundFX.playSuccess();
+        }
+        
+        gameState.score += 10 * (gameState.streak + 1);
+        gameState.streak += 1;
+        
+        if (gameState.score > gameState.highScore) {
+          gameState.highScore = gameState.score;
+          localStorage.setItem("physics_factor_high_score", gameState.highScore);
+        }
+      } else {
+        btnElement.classList.add("wrong");
+        SoundFX.playError();
+        gameState.streak = 0;
+        
+        allButtons.forEach(b => {
+          if (b.innerHTML.includes(formatTextHTML(q.answerString, gameState.useThai))) {
+            b.classList.add("correct");
+          }
+        });
+      }
+      
+      updateScoreDashboard();
+      
+      document.getElementById("explanation-board").style.display = "block";
+      renderTrainTracks();
+      runStepSequence();
+      
+      document.getElementById("explanation-board").scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateScoreDashboard() {
+      document.getElementById("score-val").innerText = gameState.score;
+      document.getElementById("streak-val").innerText = gameState.streak;
+      document.getElementById("highscore-val").innerText = gameState.highScore;
+    }
+
+    /* ========================================================
+       7. DYNAMIC TRAIN TRACKS RENDERING ENGINE (WITH LOCOMOTIVE PERSISTENCE)
+       ======================================================== */
+    function renderTrainTracks() {
+      const q = gameState.currentQuestion;
+      const step = gameState.currentStep;
+      const container = document.getElementById("train-track-container");
+      container.innerHTML = renderTrackStateHTML(q, step);
+    }
+
+    function renderTrackStateHTML(q, step) {
+      let html = "";
+      
+      const isFinalStep = (step === gameState.maxSteps);
+      const numHighlightClass = isFinalStep ? 'num-highlight highlighted' : 'num-highlight';
+      
+      if (q.type === 4) {
+        // COMPLEX DERIVED Alternating Progressive Visual Flow
+        // Render starting card by splitting base unit components
+        let numParts = [];
+        let denParts = [];
+        
+        q.factors.forEach(f => {
+          const cClass = (step >= f.cancelStep) ? 'unit-cancel cancelled' : 'unit-cancel';
+          const unitHTML = `<span class="${cClass}">${getFactorUnitStringHTML(f, true, gameState.useThai)}</span>`;
+          if (f.inDenominator) {
+            denParts.push(unitHTML);
+          } else {
+            numParts.push(unitHTML);
+          }
+        });
+        
+        const separator = gameState.useThai ? " - " : " · ";
+        const numHTML = numParts.join(separator);
+        const denHTML = denParts.join(separator);
+        
+        html += `
+          <div class="fraction-card start-card active">
+            <div class="num"><span class="${numHighlightClass}">${q.initialVal}</span> ${numHTML}</div>
+            <div class="bar-line"></div>
+            <div class="den">1 ${denHTML}</div>
+          </div>
+        `;
+        
+        // Render factor locomotives sequentially
+        q.factors.forEach((f, idx) => {
+          if (step >= f.addStep) {
+            html += createMultiplierSignHTML(true);
+            const showBracketed = (f.power > 1 && step < f.expandStep);
+            const isCancelled = (step >= f.cancelStep);
+            
+            let cNum = 'unit-cancel';
+            let cDen = 'unit-cancel';
+            
+            if (isCancelled) {
+              if (f.inDenominator) {
+                // Denominator factor cancels with starting denominator: so numerator of factor is cancelled
+                cNum = 'unit-cancel cancelled';
+              } else {
+                // Numerator factor cancels with starting numerator: so denominator of factor is cancelled
+                cDen = 'unit-cancel cancelled';
+              }
+            }
+            
+            if (showBracketed) {
+              let numUnitHTML = "";
+              let denUnitHTML = "";
+              
+              if (f.inDenominator) {
+                numUnitHTML = getFactorUnitStringHTML(f, true, gameState.useThai);
+                denUnitHTML = getFactorUnitStringHTML(f, false, gameState.useThai);
+              } else {
+                numUnitHTML = getFactorUnitStringHTML(f, false, gameState.useThai);
+                denUnitHTML = getFactorUnitStringHTML(f, true, gameState.useThai);
+              }
+              
+              // Strip power for bracketed representation
+              if (f.isTime) {
+                // No outer power inside time bracket
+                numUnitHTML = getTimeUnitStringHTML(f.inDenominator ? f.fromSymbol : f.toSymbol, 1, gameState.useThai);
+                denUnitHTML = getTimeUnitStringHTML(f.inDenominator ? f.toSymbol : f.fromSymbol, 1, gameState.useThai);
+              } else {
+                const numPrefixSymbol = f.inDenominator ? f.fromPrefix : f.toPrefix;
+                const denPrefixSymbol = f.inDenominator ? f.toPrefix : f.fromPrefix;
+                const pNumObj = PREFIX_SCALE.find(p => p.symbol === numPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+                const pDenObj = PREFIX_SCALE.find(p => p.symbol === denPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+                numUnitHTML = getUnitStringHTML(pNumObj, f.baseKey, 1, gameState.useThai);
+                denUnitHTML = getUnitStringHTML(pDenObj, f.baseKey, 1, gameState.useThai);
+              }
+              
+              html += `
+                <div class="fraction-card-wrapper">
+                  <div class="bracket-open">(</div>
+                  <div class="fraction-card active">
+                    <div class="num"><span>${f.numVal}</span> <span>${numUnitHTML}</span></div>
+                    <div class="bar-line"></div>
+                    <div class="den"><span>${f.denVal}</span> <span>${denUnitHTML}</span></div>
+                  </div>
+                  <div class="bracket-close">)<sup>${f.power}</sup></div>
+                </div>
+              `;
+            } else {
+              // Expanded factor
+              let numValExp = f.isTime ? Math.pow(parseInt(f.numVal), f.power) : expandCoefficientHTML(f.numVal, f.power);
+              let denValExp = f.isTime ? Math.pow(parseInt(f.denVal), f.power) : expandCoefficientHTML(f.denVal, f.power);
+              
+              let numUnitHTML = "";
+              let denUnitHTML = "";
+              
+              if (f.inDenominator) {
+                // Denominator factor converts to denominator, so its numerator holds "fromSymbol"
+                numUnitHTML = getFactorUnitStringHTML(f, true, gameState.useThai);
+                denUnitHTML = getFactorUnitStringHTML(f, false, gameState.useThai);
+              } else {
+                numUnitHTML = getFactorUnitStringHTML(f, false, gameState.useThai);
+                denUnitHTML = getFactorUnitStringHTML(f, true, gameState.useThai);
+              }
+              
+              html += `
+                <div class="fraction-card active">
+                  <div class="num"><span class="${numHighlightClass}">${numValExp}</span> <span class="${cNum}">${numUnitHTML}</span></div>
+                  <div class="bar-line"></div>
+                  <div class="den"><span class="${numHighlightClass}">${denValExp}</span> <span class="${cDen}">${denUnitHTML}</span></div>
+                </div>
+              `;
+            }
+          }
+        });
+      } else {
+        // STANDARD PREFIX CONVERSIONS (Types 1, 2, 3)
+        const cStartClass = (step >= q.factors[0].cancelStep) ? 'unit-cancel cancelled' : 'unit-cancel';
+        const formattedStartUnit = getUnitStringHTML(q.fromPrefix, q.baseUnitKey, q.power, gameState.useThai);
+        
+        html += `
+          <div class="initial-card start-card active">
+            <div class="val"><span class="${numHighlightClass}">${formatNumberString(q.initialVal)}</span></div>
+            <div class="unit"><span class="${cStartClass}">${formattedStartUnit}</span></div>
+          </div>
+        `;
+        
+        // Render standard prefix factors
+        q.factors.forEach((f, idx) => {
+          if (step >= f.addStep) {
+            html += createMultiplierSignHTML(true);
+            const showBracketed = (f.power > 1 && step < f.expandStep);
+            
+            // Unified cancellations for standard prefix factors
+            let cNum = 'unit-cancel';
+            let cDen = 'unit-cancel';
+            
+            if (idx === 0) {
+              cDen = (step >= f.cancelStep) ? 'unit-cancel cancelled' : 'unit-cancel';
+              cNum = (q.factorsCount === 2 && step >= q.factors[1].cancelStep) ? 'unit-cancel cancelled' : 'unit-cancel';
+            } else {
+              cDen = (step >= f.cancelStep) ? 'unit-cancel cancelled' : 'unit-cancel';
+            }
+            
+            if (showBracketed) {
+              let numPrefixSymbol = f.numUnit.replace(q.baseUnitKey, "");
+              let denPrefixSymbol = f.denUnit.replace(q.baseUnitKey, "");
+              let numPrefixObj = PREFIX_SCALE.find(p => p.symbol === numPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+              let denPrefixObj = PREFIX_SCALE.find(p => p.symbol === denPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+              
+              let numUnitHTML = getUnitStringHTML(numPrefixObj, q.baseUnitKey, 1, gameState.useThai);
+              let denUnitHTML = getUnitStringHTML(denPrefixObj, q.baseUnitKey, 1, gameState.useThai);
+              
+              html += `
+                <div class="fraction-card-wrapper">
+                  <div class="bracket-open">(</div>
+                  <div class="fraction-card active">
+                    <div class="num"><span>${f.numVal}</span> <span>${numUnitHTML}</span></div>
+                    <div class="bar-line"></div>
+                    <div class="den"><span>${f.denVal}</span> <span>${denUnitHTML}</span></div>
+                  </div>
+                  <div class="bracket-close">)<sup>${q.power}</sup></div>
+                </div>
+              `;
+            } else {
+              let numPrefixSymbol = f.numUnit.replace(q.baseUnitKey, "");
+              let denPrefixSymbol = f.denUnit.replace(q.baseUnitKey, "");
+              let numPrefixObj = PREFIX_SCALE.find(p => p.symbol === numPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+              let denPrefixObj = PREFIX_SCALE.find(p => p.symbol === denPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+              
+              let numUnitHTML = getUnitStringHTML(numPrefixObj, q.baseUnitKey, q.power, gameState.useThai);
+              let denUnitHTML = getUnitStringHTML(denPrefixObj, q.baseUnitKey, q.power, gameState.useThai);
+              
+              let numValExpanded = expandCoefficientHTML(f.numVal, q.power);
+              let denValExpanded = expandCoefficientHTML(f.denVal, q.power);
+              
+              html += `
+                <div class="fraction-card active">
+                  <div class="num"><span class="${numHighlightClass}">${numValExpanded}</span> <span class="${cNum}">${numUnitHTML}</span></div>
+                  <div class="bar-line"></div>
+                  <div class="den"><span class="${numHighlightClass}">${denValExpanded}</span> <span class="${cDen}">${denUnitHTML}</span></div>
+                </div>
+              `;
+            }
+          }
+        });
+      }
+      
+      // Append the equal sign and Final Answer Card at the end of the train on final step
+      if (isFinalStep) {
+        html += createEqualSignHTML();
+        
+        let finalValueHTML = "";
+        let formattedTargetUnitHTML = "";
+        
+        if (q.type === 4) {
+          finalValueHTML = formatNumberString(q.correctAnswerNumeric);
+          
+          let finalNumParts = [];
+          let finalDenParts = [];
+          q.factors.forEach(f => {
+            const unitHTML = `<span>${getFactorUnitStringHTML(f, false, gameState.useThai)}</span>`;
+            if (f.inDenominator) {
+              finalDenParts.push(unitHTML);
+            } else {
+              finalNumParts.push(unitHTML);
+            }
+          });
+          const separator = gameState.useThai ? " - " : " · ";
+          const finalNumHTML = finalNumParts.join(separator);
+          const finalDenHTML = finalDenParts.join(separator);
+          
+          formattedTargetUnitHTML = `
+            <span class="fraction-card start-card active" style="display: inline-flex; border: none; background: transparent; padding: 0; box-shadow: none; min-width: auto; vertical-align: middle; margin-top: -0.3rem;">
+              <span class="num" style="padding: 0; color: var(--neon-green); font-size: inherit;">${finalNumHTML}</span>
+              <span class="bar-line" style="background: rgba(16, 185, 129, 0.4); margin: 0.05rem 0;"></span>
+              <span class="den" style="padding: 0; color: var(--neon-green); font-size: inherit;">${finalDenHTML}</span>
+            </span>
+          `;
+        } else {
+          finalValueHTML = `${formatNumberString(q.initialVal)} × 10<sup>${q.exponent}</sup>`;
+          formattedTargetUnitHTML = getUnitStringHTML(q.toPrefix, q.baseUnitKey, q.power, gameState.useThai);
+        }
+        
+        html += `
+          <div class="initial-card final-answer-card active" style="border-color: var(--neon-green); box-shadow: var(--glow-green); animation: fadeIn 0.4s ease forwards;">
+            <div class="val"><span style="color: var(--neon-green); text-shadow: var(--glow-green);">${finalValueHTML}</span></div>
+            <div class="unit"><span style="color: var(--neon-green); text-shadow: var(--glow-green);">${formattedTargetUnitHTML}</span></div>
+          </div>
+        `;
+      }
+      
+      return html;
+    }
+
+    function createMultiplierSignHTML(isActive) {
+      return `<div class="multiplier-sign ${isActive ? 'active' : ''}">×</div>`;
+    }
+
+    function createEqualSignHTML() {
+      return `<div class="equal-sign">=</div>`;
+    }
+
+    /* ========================================================
+       8. FLEXIBLE STEP-BY-STEP EXPLANATION TEXT GENERATOR
+       ======================================================== */
+    function runStepSequence() {
+      const q = gameState.currentQuestion;
+      const step = gameState.currentStep;
+      
+      // Update Stepper Dots
+      for (let i = 1; i <= gameState.maxSteps; i++) {
+        let dot = document.getElementById(`dot-${i}`);
+        if (dot) {
+          dot.className = "step-dot";
+          if (i === step) dot.classList.add("active");
+          if (i < step) dot.classList.add("completed");
+        }
+      }
+      
+      document.getElementById("btn-prev").disabled = step === 1;
+      document.getElementById("btn-next").disabled = step === gameState.maxSteps;
+      
+      const infoBox = document.getElementById("explain-text");
+      const mathStepCard = document.getElementById("math-step-card");
+      mathStepCard.style.display = "none";
+      
+      if (step === 1) {
+        let startUnitHTML = "";
+        if (q.type === 4) {
+          startUnitHTML = getComplexUnitStringHTML(q.fromUnit, gameState.useThai);
+        } else {
+          startUnitHTML = getUnitStringHTML(q.fromPrefix, q.baseUnitKey, q.power, gameState.useThai);
+        }
+        infoBox.innerHTML = `<strong>ขั้นตอนที่ 1: เริ่มต้นวิเคราะห์โจทย์</strong><br>
+        ขั้นตอนนี้คือการตั้งต้นหน่วย <strong>${startUnitHTML}</strong> ที่โจทย์กำหนดให้เพื่อเตรียมตัวคูณแฟคเตอร์เปลี่ยนหน่วย`;
+      } else if (step === gameState.maxSteps) {
+        mathStepCard.style.display = "block";
+        
+        let targetUnitHTML = "";
+        if (q.type === 4) {
+          targetUnitHTML = getComplexUnitStringHTML(q.toUnit, gameState.useThai);
+        } else {
+          targetUnitHTML = getUnitStringHTML(q.toPrefix, q.baseUnitKey, q.power, gameState.useThai);
+        }
+        
+        infoBox.innerHTML = `<strong>ขั้นตอนสุดท้าย: คิดคำนวณและแสดงผลลัพธ์สุดท้าย</strong><br>
+        ขั้นตอนนี้คือขั้นตอนสุดท้าย โดยทำการคำนวณรวบยอดสัมประสิทธิ์ตัวเลขทั้งหมดเพื่อหาคำตอบสุดท้ายในหน่วย <strong>${targetUnitHTML}</strong>`;
+        
+        if (q.type === 4) {
+          let numPartsList = [];
+          let denPartsList = [];
+          
+          q.factors.forEach(f => {
+            let numValExp = f.isTime ? Math.pow(parseInt(f.numVal), f.power) : expandCoefficientHTML(f.numVal, f.power);
+            let denValExp = f.isTime ? Math.pow(parseInt(f.denVal), f.power) : expandCoefficientHTML(f.denVal, f.power);
+            
+            if (numValExp !== "1" && numValExp !== 1) numPartsList.push(numValExp);
+            if (denValExp !== "1" && denValExp !== 1) denPartsList.push(denValExp);
+          });
+          
+          let mathEqStr = `<span style="color:var(--neon-yellow);">${q.initialVal}</span>`;
+          if (numPartsList.length > 0) {
+            mathEqStr += ` × <span style="color:var(--neon-cyan);">${numPartsList.join(" × ")}</span>`;
+          }
+          if (denPartsList.length > 0) {
+            const joinedDen = denPartsList.join(" × ");
+            if (denPartsList.length > 1) {
+              mathEqStr += ` / <span style="color:var(--neon-pink);">(${joinedDen})</span>`;
+            } else {
+              mathEqStr += ` / <span style="color:var(--neon-pink);">${joinedDen}</span>`;
+            }
+          }
+          
+          let mathEq = `<div class="exp">ประโยคสัญลักษณ์: ${mathEqStr} ➔ <span class="final-res">${formatNumberString(q.correctAnswerNumeric)}</span> ${getComplexUnitStringHTML(q.toUnit, gameState.useThai)}</div>`;
+          mathStepCard.innerHTML = mathEq;
+        } else {
+          const isFromBase = q.fromPrefix.symbol === "";
+          let finalFormHTML = "";
+          if (q.factorsCount === 1) {
+            finalFormHTML = isFromBase ?
+              `สมการ: <span style="color:var(--neon-yellow);">${formatNumberString(q.initialVal)}</span> / <span style="color:var(--neon-pink);">10<sup>${Math.abs(q.toPrefix.value) * q.power}</sup></span>` :
+              `สมการ: <span style="color:var(--neon-yellow);">${formatNumberString(q.initialVal)}</span> × <span style="color:var(--neon-cyan);">10<sup>${Math.abs(q.fromPrefix.value) * q.power}</sup></span>`;
+          } else {
+            finalFormHTML = `สมการ: <span style="color:var(--neon-yellow);">${formatNumberString(q.initialVal)}</span> × <span style="color:var(--neon-cyan);">10<sup>${Math.abs(q.fromPrefix.value) * q.power}</sup></span> / <span style="color:var(--neon-pink);">10<sup>${Math.abs(q.toPrefix.value) * q.power}</sup></span>`;
+          }
+          
+          let toUnitHTML = getUnitStringHTML(q.toPrefix, q.baseUnitKey, q.power, gameState.useThai);
+          mathStepCard.innerHTML = `
+            <div class="exp">
+              ${finalFormHTML}
+              <br>➔ <span class="final-res">${formatNumberString(q.initialVal)} × 10<sup>${q.exponent}</sup></span> ${toUnitHTML}
+            </div>
+          `;
+        }
+        showResetButtonOnly();
+      } else {
+        // Find matching factor step
+        let activeFactor = null;
+        let activeIndex = -1;
+        q.factors.forEach((f, idx) => {
+          if (step === f.addStep || step === f.expandStep || step === f.cancelStep) {
+            activeFactor = f;
+            activeIndex = idx;
+          }
+        });
+        
+        if (activeFactor) {
+          let unitX = "";
+          let unitY = "";
+          let isFinal = true;
+          
+          if (q.type === 4) {
+            if (activeFactor.isTime) {
+              const symbolX = activeFactor.fromSymbol;
+              const symbolY = activeFactor.toSymbol;
+              unitX = getTimeUnitStringHTML(symbolX, activeFactor.power, gameState.useThai);
+              unitY = getTimeUnitStringHTML(symbolY, activeFactor.power, gameState.useThai);
+            } else {
+              const pFromObj = PREFIX_SCALE.find(p => p.symbol === activeFactor.fromPrefix) || PREFIX_SCALE.find(p => p.symbol === "");
+              const pToObj = PREFIX_SCALE.find(p => p.symbol === activeFactor.toPrefix) || PREFIX_SCALE.find(p => p.symbol === "");
+              unitX = getUnitStringHTML(pFromObj, activeFactor.baseKey, activeFactor.power, gameState.useThai);
+              unitY = getUnitStringHTML(pToObj, activeFactor.baseKey, activeFactor.power, gameState.useThai);
+            }
+            
+            // Check if there is another time factor later
+            for (let j = activeIndex + 1; j < q.factors.length; j++) {
+              if (q.factors[j].isTime && activeFactor.isTime) {
+                isFinal = false;
+                break;
+              }
+            }
+          } else {
+            // Standard prefix conversions (Types 1-3)
+            let numPrefixSymbol = activeFactor.numUnit.replace(q.baseUnitKey, "");
+            let denPrefixSymbol = activeFactor.denUnit.replace(q.baseUnitKey, "");
+            let numPrefixObj = PREFIX_SCALE.find(p => p.symbol === numPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+            let denPrefixObj = PREFIX_SCALE.find(p => p.symbol === denPrefixSymbol) || PREFIX_SCALE.find(p => p.symbol === "");
+            
+            unitX = getUnitStringHTML(denPrefixObj, q.baseUnitKey, q.power, gameState.useThai);
+            unitY = getUnitStringHTML(numPrefixObj, q.baseUnitKey, q.power, gameState.useThai);
+            
+            isFinal = (activeIndex === q.factors.length - 1);
+          }
+          
+          // Format explanations to be highly focused as requested
+          let reasonText = "";
+          if (isFinal) {
+            reasonText = `เปลี่ยนหน่วย <strong>${unitX}</strong> เป็นหน่วย <strong>${unitY}</strong> เพราะโจทย์ต้องการ`;
+          } else {
+            reasonText = `เปลี่ยนหน่วย <strong>${unitX}</strong> เป็นหน่วยฐาน <strong>${unitY}</strong> เพื่อเตรียมพร้อมที่จะเปลี่ยนเป็นหน่วยที่โจทย์ต้องการต่อไป`;
+          }
+          
+          if (step === activeFactor.addStep) {
+            if (activeFactor.power > 1) {
+              const pVal = activeFactor.power || q.power;
+              let powerWord = pVal === 2 ? "สอง" : (pVal === 3 ? "สาม" : pVal.toString());
+              infoBox.innerHTML = `<strong>ขั้นตอนที่ ${step}: เติมแฟคเตอร์ที่คูณประกบเปลี่ยนหน่วย</strong><br>
+              ขั้นตอนนี้เรากำลัง${reasonText} โดยนำแฟคเตอร์ประกบขวาแบบมีปีกกาครอบแล้วยกกำลัง${powerWord} เข้ามาคูณ`;
+            } else {
+              infoBox.innerHTML = `<strong>ขั้นตอนที่ ${step}: เติมแฟคเตอร์ที่คูณประกบเปลี่ยนหน่วย</strong><br>
+              ขั้นตอนนี้เรากำลัง${reasonText} โดยนำแฟคเตอร์สัดส่วนการแปลงเข้ามาคูณประกบขวา`;
+            }
+          } else if (step === activeFactor.expandStep) {
+            const pVal = activeFactor.power || q.power;
+            let powerWord = pVal === 2 ? "สอง" : (pVal === 3 ? "สาม" : pVal.toString());
+            infoBox.innerHTML = `<strong>ขั้นตอนที่ ${step}: กระจายเลขยกกำลังแฟคเตอร์</strong><br>
+            ขั้นตอนนี้เรากำลัง${reasonText} โดยคูณกระจายกำลัง${powerWord} เข้ามาเพื่อปลดปีกกาครอบตู้ขบวน`;
+          } else if (step === activeFactor.cancelStep) {
+            infoBox.innerHTML = `<strong>ขั้นตอนที่ ${step}: ลากเส้นนีออนขีดตัดหน่วยร่วม</strong><br>
+            ขั้นตอนนี้เรากำลัง${reasonText} โดยลากเส้นสีแดงนีออนขีดฆ่าตัดคู่หน่วยร่วมที่อยู่เฉียงทแยงตรงข้ามทิ้งเพื่อขจัดออก`;
+          }
+        }
+      }
+      renderTrainTracks();
+    }
+
+    function showResetButtonOnly() {
+      document.getElementById("btn-next").style.display = "none";
+      document.getElementById("btn-auto").style.display = "none";
+      document.getElementById("btn-reset").style.display = "inline-flex";
+    }
+
+    function resetExplanationBoard() {
+      document.getElementById("btn-next").style.display = "inline-flex";
+      document.getElementById("btn-auto").style.display = "inline-flex";
+      document.getElementById("btn-reset").style.display = "none";
+    }
+
+    /* ========================================================
+       9. GAME AUDIO & VISUAL PLAYBACK CONTROLLERS
+       ======================================================== */
+    document.getElementById("btn-next").onclick = () => {
+      if (gameState.currentStep < gameState.maxSteps) {
+        gameState.currentStep += 1;
+        SoundFX.playHop();
+        runStepSequence();
+      }
+    };
+
+    document.getElementById("btn-prev").onclick = () => {
+      if (gameState.currentStep > 1) {
+        gameState.currentStep -= 1;
+        SoundFX.playHop();
+        runStepSequence();
+      }
+    };
+
+    document.getElementById("btn-auto").onclick = () => {
+      if (gameState.isAutoPlaying) {
+        stopAutoPlay();
+      } else {
+        startAutoPlay();
+      }
+    };
+
+    function startAutoPlay() {
+      gameState.isAutoPlaying = true;
+      document.getElementById("btn-auto").innerText = "⏸️ Pause";
+      document.getElementById("btn-next").disabled = true;
+      document.getElementById("btn-prev").disabled = true;
+      
+      gameState.autoPlayTimer = setInterval(() => {
+        if (gameState.currentStep < gameState.maxSteps) {
+          gameState.currentStep += 1;
+          SoundFX.playHop();
+          runStepSequence();
+        } else {
+          stopAutoPlay();
+        }
+      }, 1700);
+    }
+
+    function stopAutoPlay() {
+      gameState.isAutoPlaying = false;
+      document.getElementById("btn-auto").innerText = "▶️ Auto Play";
+      document.getElementById("btn-next").disabled = gameState.currentStep === gameState.maxSteps;
+      document.getElementById("btn-prev").disabled = gameState.currentStep === 1;
+      clearInterval(gameState.autoPlayTimer);
+    }
+
+    document.getElementById("btn-reset").onclick = () => {
+      initGame();
+    };
+
+    // Toggle units translations language
+    document.getElementById("thai-mode-toggle").onchange = (e) => {
+      gameState.useThai = e.target.checked;
+      
+      const labels = document.querySelectorAll(".toggle-label");
+      if (gameState.useThai) {
+        labels[0].style.color = "var(--text-muted)";
+        labels[0].style.fontWeight = "400";
+        labels[1].style.color = "var(--neon-cyan)";
+        labels[1].style.fontWeight = "600";
+      } else {
+        labels[0].style.color = "var(--neon-cyan)";
+        labels[0].style.fontWeight = "600";
+        labels[1].style.color = "var(--text-muted)";
+        labels[1].style.fontWeight = "400";
+      }
+
+      // Re-render immediately
+      const q = gameState.currentQuestion;
+      if (q) {
+        let qTextHTML = "";
+        if (q.type === 4) {
+          qTextHTML = `${formatNumberString(q.initialVal)} ${getComplexUnitStringHTML(q.fromUnit, gameState.useThai)} = ? ${getComplexUnitStringHTML(q.toUnit, gameState.useThai)}`;
+        } else {
+          qTextHTML = `${formatNumberString(q.initialVal)} ${getUnitStringHTML(q.fromPrefix, q.baseUnitKey, q.power, gameState.useThai)} = ? ${getUnitStringHTML(q.toPrefix, q.baseUnitKey, q.power, gameState.useThai)}`;
+        }
+        document.getElementById("q-text").innerHTML = qTextHTML;
+        
+        const optContainer = document.getElementById("options-container");
+        optContainer.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+          let btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerHTML = `<span>${formatTextHTML(opt, gameState.useThai)}</span><span class='badge'>ตัวเลือกที่ ${idx + 1}</span>`;
+          btn.onclick = () => checkAnswer(opt, btn);
+          optContainer.appendChild(btn);
+        });
+
+        if (document.getElementById("explanation-board").style.display === "block") {
+          renderTrainTracks();
+          runStepSequence();
+        }
+      }
+    };
+
+    window.onload = () => {
+      Confetti.init();
+      initGame();
+      
+      // SKIP button inside the question zone
+      document.getElementById("btn-skip").onclick = () => {
+        initGame();
+      };
+    };
+  </script>
+</body>
+</html>
